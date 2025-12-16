@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-gradient-to-br from-sky-400 to-blue-700 min-h-screen flex items-center justify-center"
+  >
+    <div class="bg-white p-6 rounded-xl shadow-lg w-80 text-center">
+      <h1 class="text-2xl font-bold mb-4">🌤 Weather App</h1>
+
+      <input
+        id="cityInput"
+        type="text"
+        placeholder="Enter city name"
+        class="w-full border p-2 rounded mb-3"
+      />
+      <button
+        id="getWeatherBtn"
+        class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 mb-3"
+      >
+        Get Weather
+      </button>
+
+      <div id="weatherContainer" class="mt-4"></div>
+
+      <p id="error" class="text-red-500 mt-3 hidden"></p>
+    </div>
+
+    <script>
+      const apiKey = "e315d750bf9bc71ae38ac36bd0af2f63";
+
+      // Fetch weather JSON from OpenWeather
+      async function fetchWeather(city) {
+        try {
+          const res = await fetch(
+            `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`
+          );
+          if (!res.ok) throw new Error("City not found");
+          const data = await res.json();
+          return data; // JSON থেকে data ফেরত দিবে
+        } catch (err) {
+          throw err;
+        }
+      }
+
+      // Display weather dynamically with appendChild
+      function displayWeather(data) {
+        const container = document.getElementById("weatherContainer");
+        const error = document.getElementById("error");
+        container.innerHTML = ""; // Clear previous content
+        error.classList.add("hidden");
+
+        // City Name
+        const cityName = document.createElement("h2");
+        cityName.textContent = data.name + ", " + data.sys.country;
+        cityName.className = "text-xl font-semibold";
+        container.appendChild(cityName);
+
+        // Icon
+        const icon = document.createElement("img");
+        icon.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+        icon.className = "mx-auto my-2 w-20 h-20";
+        container.appendChild(icon);
+
+        // Temperature
+        const temp = document.createElement("p");
+        temp.textContent = `${data.main.temp}°C`;
+        temp.className = "text-3xl font-bold";
+        container.appendChild(temp);
+
+        // Condition
+        const condition = document.createElement("p");
+        condition.textContent = data.weather[0].description;
+        condition.className = "capitalize";
+        container.appendChild(condition);
+
+        // Humidity
+        const humidity = document.createElement("p");
+        humidity.textContent = `Humidity: ${data.main.humidity}%`;
+        container.appendChild(humidity);
+
+        // Wind
+        const wind = document.createElement("p");
+        wind.textContent = `Wind: ${data.wind.speed} m/s`;
+        container.appendChild(wind);
+      }
+
+      function showError(message) {
+        const error = document.getElementById("error");
+        const container = document.getElementById("weatherContainer");
+        container.innerHTML = "";
+        error.textContent = message;
+        error.classList.remove("hidden");
+      }
+
+      // Event listener for button
+      document
+        .getElementById("getWeatherBtn")
+        .addEventListener("click", async () => {
+          const city = document.getElementById("cityInput").value.trim();
+          if (!city) return showError("Please enter a city name");
+
+          try {
+            const data = await fetchWeather(city);
+            displayWeather(data);
+          } catch (err) {
+            showError(err.message);
+          }
+        });
+
+      // Optional: Auto location weather
+      window.addEventListener("load", () => {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(async (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            try {
+              const res = await fetch(
+                `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`
+              );
+              const data = await res.json();
+              displayWeather(data);
+            } catch (err) {
+              console.log("Geolocation error:", err);
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
