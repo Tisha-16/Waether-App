@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body
-    class="bg-gradient-to-br from-sky-400 to-blue-700 min-h-screen flex items-center justify-center"
+    class="bg-gradient-to-br from-sky-400 to-blue-900 min-h-screen flex items-center justify-center"
   >
     <div class="bg-white p-6 rounded-xl shadow-lg w-80 text-center">
       <h1 class="text-2xl font-bold mb-4">🌤 Weather App</h1>
@@ -27,7 +27,7 @@
 
       <div id="weatherContainer" class="mt-4"></div>
 
-      <p id="error" class="text-red-500 mt-3 hidden"></p>
+      <p id="result" class="text-red-500 mt-3 hidden"></p>
     </div>
 
     <script>
@@ -50,7 +50,7 @@
       // Display weather dynamically with appendChild
       function displayWeather(data) {
         const container = document.getElementById("weatherContainer");
-        const error = document.getElementById("error");
+        const error = document.getElementById("result");
         container.innerHTML = ""; // Clear previous content
         error.classList.add("hidden");
 
@@ -60,37 +60,15 @@
         cityName.className = "text-xl font-semibold";
         container.appendChild(cityName);
 
-        // Icon
-        const icon = document.createElement("img");
-        icon.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
-        icon.className = "mx-auto my-2 w-20 h-20";
-        container.appendChild(icon);
-
         // Temperature
         const temp = document.createElement("p");
         temp.textContent = `${data.main.temp}°C`;
         temp.className = "text-3xl font-bold";
         container.appendChild(temp);
-
-        // Condition
-        const condition = document.createElement("p");
-        condition.textContent = data.weather[0].description;
-        condition.className = "capitalize";
-        container.appendChild(condition);
-
-        // Humidity
-        const humidity = document.createElement("p");
-        humidity.textContent = `Humidity: ${data.main.humidity}%`;
-        container.appendChild(humidity);
-
-        // Wind
-        const wind = document.createElement("p");
-        wind.textContent = `Wind: ${data.wind.speed} m/s`;
-        container.appendChild(wind);
       }
 
       function showError(message) {
-        const error = document.getElementById("error");
+        const error = document.getElementById("result");
         const container = document.getElementById("weatherContainer");
         container.innerHTML = "";
         error.textContent = message;
@@ -111,25 +89,6 @@
             showError(err.message);
           }
         });
-
-      // Optional: Auto location weather
-      window.addEventListener("load", () => {
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(async (pos) => {
-            const lat = pos.coords.latitude;
-            const lon = pos.coords.longitude;
-            try {
-              const res = await fetch(
-                `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`
-              );
-              const data = await res.json();
-              displayWeather(data);
-            } catch (err) {
-              console.log("Geolocation error:", err);
-            }
-          });
-        }
-      });
     </script>
   </body>
 </html>
